@@ -1,6 +1,8 @@
 package com.example.demo.booking;
 
 import com.example.demo.booking.api.v1.BookingControllerV1;
+import org.springframework.http.MediaType;
+import org.springframework.test.json.JsonCompareMode;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -11,6 +13,7 @@ import java.time.LocalDate;
 
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -35,13 +38,25 @@ class BookingV1ContractTest {
 
         mvc.perform(get("/api/v1/bookings/1"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.studentName").value("Айгерім Сәрсен"))
-                .andExpect(jsonPath("$.status").value("CONFIRMED"))
-                .andExpect(jsonPath("$.firstName").doesNotExist())
-                .andExpect(header().string("Deprecation", "@1796601600"))
-                .andExpect(header().string("Sunset", "Mon, 07 Jun 2027 00:00:00 GMT"))
+                .andExpect(content().json("""
+                        {"id": 1, "studentName": "Айгерім Сәрсен", "room": "A-101", "status": "CONFIRMED"}
+                        """, JsonCompareMode.STRICT))
+                .andExpect(header().string("Deprecation", "@1799712000"))
+                .andExpect(header().string("Sunset", "Wed, 30 Jun 2027 23:59:59 GMT"))
                 .andExpect(header().string("Link",
-                        "</api/v2/bookings/1>; rel=\"successor-version\""));
+                        "</api/v2/bookings/1>; rel=\"successor-version\", "
+                                + "<https://seatbooking.example/docs/migrate-v2>; rel=\"deprecation\""));
+    }
+
+    @Test
+    void v1KeepsExistingErrorContract() throws Exception {
+        when(service.getById(999L)).thenThrow(new BookingNotFoundException(999L));
+
+        mvc.perform(get("/api/v1/bookings/999"))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.code").value("BOOKING_NOT_FOUND"))
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(header().string("Sunset", "Wed, 30 Jun 2027 23:59:59 GMT"));
     }
 }

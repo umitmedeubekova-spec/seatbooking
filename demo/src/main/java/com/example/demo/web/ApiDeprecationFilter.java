@@ -12,14 +12,17 @@ import java.io.IOException;
 
 /**
  * Adds standardized deprecation headers to every /api/v1/** response.
- * Deprecation value: 2026-12-07T00:00:00Z as an RFC 9745 timestamp.
- * Sunset value: 2027-06-07T00:00:00Z (six months later).
+ * Deprecation value: 2027-01-12T00:00:00Z as an RFC 9745 timestamp.
+ * Sunset value: 2027-06-30T23:59:59Z.
  */
 @Component
 public class ApiDeprecationFilter extends OncePerRequestFilter {
 
-    public static final String DEPRECATED_SINCE = "@1796601600";
-    public static final String SUNSET = "Mon, 07 Jun 2027 00:00:00 GMT";
+    public static final String DEPRECATED_SINCE = "@1799712000";
+    public static final String SUNSET = "Wed, 30 Jun 2027 23:59:59 GMT";
+
+    public static final String MIGRATION_LINK =
+            "<https://seatbooking.example/docs/migrate-v2>; rel=\"deprecation\"";
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
@@ -29,7 +32,8 @@ public class ApiDeprecationFilter extends OncePerRequestFilter {
             response.setHeader("Deprecation", DEPRECATED_SINCE);
             response.setHeader("Sunset", SUNSET);
             String successor = "/api/v2/" + path.substring("/api/v1/".length());
-            response.setHeader(HttpHeaders.LINK, "<" + successor + ">; rel=\"successor-version\"");
+            response.setHeader(HttpHeaders.LINK,
+                    "<" + successor + ">; rel=\"successor-version\", " + MIGRATION_LINK);
         }
         filterChain.doFilter(request, response);
     }

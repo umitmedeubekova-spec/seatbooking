@@ -26,6 +26,7 @@ public final class BookingMapper {
                 booking.lastName(),
                 booking.room(),
                 booking.status(),
-                booking.checkInDate());
+                new BookingResponseV2.BookingTimeRange(
+                        booking.checkInDate(), booking.checkInDate()));
     }
 }

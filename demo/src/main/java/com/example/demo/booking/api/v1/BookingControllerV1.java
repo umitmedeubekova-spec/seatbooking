@@ -2,6 +2,7 @@ package com.example.demo.booking.api.v1;
 
 import com.example.demo.booking.BookingMapper;
 import com.example.demo.booking.BookingService;
+import com.example.demo.web.ApiDeprecationFilter;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.headers.Header;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -33,11 +34,11 @@ public class BookingControllerV1 {
     @Operation(summary = "Брондауды id бойынша алу", deprecated = true)
     @ApiResponse(responseCode = "200", description = "Брондау табылды", headers = {
             @Header(name = "Deprecation", description = "Ескіру басталған уақыт (RFC 9745 timestamp)",
-                    schema = @Schema(type = "string", example = "@1796601600")),
+                    schema = @Schema(type = "string", example = ApiDeprecationFilter.DEPRECATED_SINCE)),
             @Header(name = "Sunset", description = "v1 өшірілетін күн",
-                    schema = @Schema(type = "string", example = "Mon, 07 Jun 2027 00:00:00 GMT")),
-            @Header(name = "Link", description = "Жаңа нұсқаға сілтеме",
-                    schema = @Schema(type = "string", example = "</api/v2/bookings/1>; rel=\"successor-version\""))
+                    schema = @Schema(type = "string", example = ApiDeprecationFilter.SUNSET)),
+            @Header(name = "Link", description = "Жаңа нұсқа және көшу нұсқаулығы",
+                    schema = @Schema(type = "string", example = "</api/v2/bookings/1>; rel=\"successor-version\", " + ApiDeprecationFilter.MIGRATION_LINK))
     })
     @ApiResponse(responseCode = "404", description = "Брондау табылмады",
             content = @Content(mediaType = "application/problem+json",
