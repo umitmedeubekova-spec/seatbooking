@@ -1,0 +1,135 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Hostel Booking API",
+        "description": "\u0416\u0430\u0442\u0430\u049b\u0445\u0430\u043d\u0430 \u043e\u0440\u043d\u044b\u043d \u0431\u0440\u043e\u043d\u0434\u0430\u0443 \u043f\u043e\u0440\u0442\u0430\u043b\u044b. v1 \u0435\u0441\u043a\u0456\u0440\u0433\u0435\u043d, v2 \u0430\u0493\u044b\u043c\u0434\u0430\u0493\u044b.",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "https://hostel.example",
+            "description": "Production"
+        }
+    ],
+    "paths": {
+        "/api/v1/bookings/{id}": {
+            "get": {
+                "tags": [
+                    "Bookings v1 (deprecated)"
+                ],
+                "summary": "\u0411\u0440\u043e\u043d\u0434\u0430\u0443\u0434\u044b id \u0431\u043e\u0439\u044b\u043d\u0448\u0430 \u0430\u043b\u0443",
+                "operationId": "get",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "\u0411\u0440\u043e\u043d\u0434\u0430\u0443 \u0442\u0430\u0431\u044b\u043b\u0434\u044b",
+                        "headers": {
+                            "Sunset": {
+                                "description": "v1 \u04e9\u0448\u0456\u0440\u0456\u043b\u0435\u0442\u0456\u043d \u043a\u04af\u043d",
+                                "style": "simple",
+                                "schema": {
+                                    "type": "string",
+                                    "example": "Mon, 07 Jun 2027 00:00:00 GMT"
+                                }
+                            },
+                            "Deprecation": {
+                                "description": "\u0415\u0441\u043a\u0456\u0440\u0443 \u0431\u0430\u0441\u0442\u0430\u043b\u0493\u0430\u043d \u0443\u0430\u049b\u044b\u0442 (RFC 9745 timestamp)",
+                                "style": "simple",
+                                "schema": {
+                                    "type": "string",
+                                    "example": "@1796601600"
+                                }
+                            },
+                            "Link": {
+                                "description": "\u0416\u0430\u04a3\u0430 \u043d\u04b1\u0441\u049b\u0430\u0493\u0430 \u0441\u0456\u043b\u0442\u0435\u043c\u0435",
+                                "style": "simple",
+                                "schema": {
+                                    "type": "string",
+                                    "example": "</api/v2/bookings/1>; rel=\"successor-version\""
+                                }
+                            }
+                        },
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BookingResponseV1"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "\u0411\u0440\u043e\u043d\u0434\u0430\u0443 \u0442\u0430\u0431\u044b\u043b\u043c\u0430\u0434\u044b",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetail"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": true
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "ProblemDetail": {
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "format": "uri"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "detail": {
+                        "type": "string"
+                    },
+                    "instance": {
+                        "type": "string",
+                        "format": "uri"
+                    },
+                    "properties": {
+                        "type": "object",
+                        "additionalProperties": {}
+                    }
+                }
+            },
+            "BookingResponseV1": {
+                "type": "object",
+                "description": "Booking representation of API v1 (deprecated)",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "studentName": {
+                        "type": "string"
+                    },
+                    "room": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    }
+                }
+            }
+        }
+    }
+}
