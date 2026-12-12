@@ -12,5 +12,11 @@ public record BookingResponseV2(
         String lastName,
         String room,
         BookingStatus status,
-        LocalDate checkInDate) {
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) BookingTimeRange timeRange) {
+
+    @Schema(description = "Брондау күні ISO 8601 пішімінде, басталу және аяқталу күндері аралыққа кіреді")
+    public record BookingTimeRange(
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) LocalDate startDate,
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) LocalDate endDate) {
+    }
 }

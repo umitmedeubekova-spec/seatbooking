@@ -90,7 +90,7 @@ Swagger UI-да жоғары оң жақтағы тізімнен **v1** нем�
 | Әдіс | Жол | Күйі | Сипаттама |
 |---|---|---|---|
 | GET | `/api/v1/bookings/{id}` | ескірген | Брондау; аты-жөні бір `studentName` өрісінде |
-| GET | `/api/v2/bookings/{id}` | ағымдағы | Брондау; `firstName`, `lastName`, `checkInDate` |
+| GET | `/api/v2/bookings/{id}` | ағымдағы | Брондау; `firstName`, `lastName`, `timeRange` |
 | POST | `/api/v2/bookings` | ағымдағы | Жаңа брондау; студентті сыртқы базадан тексереді |
 
 v1 жауаптарына `Deprecation`, `Sunset`, `Link` тақырыптары қосылады
@@ -108,8 +108,8 @@ demo/
 ├── docs/
 │   ├── integration-and-compatibility.md   интеграция және үйлесімділік
 │   ├── openapi-v1.json, openapi-v2.json   генерацияланған контракттар
-│   └── adr/
-│       └── ADR-003-url-versioning-and-deprecation.md
+│   ├── report-variant-5.md                5-нұсқа бойынша есеп
+│   └── adr/                               ADR-003 және ADR-006
 └── src/
     ├── main/
     │   ├── java/com/example/demo/
@@ -124,7 +124,7 @@ demo/
     │   │   ├── web/                     ApiExceptionHandler, ApiDeprecationFilter
     │   │   └── config/                  OpenApiConfig
     │   └── resources/application.properties
-    └── test/java/com/example/demo/      4 тест
+    └── test/java/com/example/demo/      модульдік, келісімшарттық және архитектуралық тесттер
 ```
 
 ## 5. Тесттерді іске қосу
@@ -134,7 +134,7 @@ cd demo
 ./mvnw test
 ```
 
-Күтілетін нәтиже: `Tests run: 4, Failures: 0, Errors: 0`.
+Күтілетін нәтиже — `Tests run: 9, Failures: 0, Errors: 0`.
 
 Бір тестті ғана жүргізу:
 
@@ -144,13 +144,17 @@ cd demo
 
 | Тест | Нені тексереді |
 |---|---|
-| `BookingV1ContractTest` | v1 жауабында `studentName` бар, ескіру тақырыптары қосылған |
+| `BookingV1ContractTest` | v1 JSON, 404 және ескіру тақырыптары |
+| `BookingReadFitnessTest` | v1/v2 оқу жолы, оның ішінде анықтамалық таймауты мен байланыс үзілуі |
+| `ArchitectureTest` | Брондау модулінің сыртқы адаптерге тәуелділігін шектеу |
 | `UniversityStudentAdapterTest` | Сыртқы жаңа өрістерге адаптер төзімді, аты-жөні дұрыс бөлінеді |
 | `StudentUnavailableProblemTest` | База қолжетімсіз болса 503 және `STUDENT_SERVICE_UNAVAILABLE` |
 | `DemoApplicationTests` | Spring контексті қатесіз көтеріледі |
 
 ## 6. Қосымша құжаттама
 
+- [5-нұсқа есебі](docs/report-variant-5.md)
+- [ADR-006 · Нұсқаларды басқару және жаңарту](docs/adr/ADR-006.md)
 - [ADR-003: URL жолындағы нұсқалау және ескіру саясаты](docs/adr/ADR-003-url-versioning-and-deprecation.md)
 - [Интеграция және үйлесімділік](docs/integration-and-compatibility.md)
 - [OpenAPI v1](docs/openapi-v1.json), [OpenAPI v2](docs/openapi-v2.json)
